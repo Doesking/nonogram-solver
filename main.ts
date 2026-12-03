@@ -23,7 +23,7 @@ function gridText(puzzle, grid) {
 }
 for (const id of readdirSync(I).sort()) {
   const p = readPuzzle(readFileSync(join(I, id, 'puzzle.txt'), 'utf8'));
-  const budget = p.width >= 60 ? 400000 : 300000; // large puzzles fail fast; the wall is shared
+  const budget = p.width >= 60 ? 80000 : 300000; // the 60-70 side puzzles defeat line-solve+probe+DFS; fail fast so the 60s wall holds
   const r = search(p, { limit: 1, budget, probing: true });
   const grid = r.solutions[0] ?? new Int8Array(p.width * p.height);
   mkdirSync(join(O, id), { recursive: true });
