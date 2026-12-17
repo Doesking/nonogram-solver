@@ -25,7 +25,10 @@ for (const id of readdirSync(I).sort()) {
   const p = readPuzzle(readFileSync(join(I, id, 'puzzle.txt'), 'utf8'));
   const budget = p.width >= 60 ? 80000 : 300000; // the 60-70 side puzzles defeat line-solve+probe+DFS; fail fast so the 60s wall holds
   const r = search(p, { limit: 1, budget, probing: true });
-  const grid = r.solutions[0] ?? new Int8Array(p.width * p.height);
+  if (r.solutions.length === 0) {
+    const reason = r.complete ? 'no solution exists' : `search budget exhausted after ${r.work} line solves`;
+    throw new Error(`Failed to solve puzzle "${id}": ${reason}`);
+  }
   mkdirSync(join(O, id), { recursive: true });
-  writeFileSync(join(O, id, 'solution.txt'), gridText(p, grid));
+  writeFileSync(join(O, id, 'solution.txt'), gridText(p, r.solutions[0]));
 }
